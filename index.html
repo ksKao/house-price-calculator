@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🏠 Japan House Purchase Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=DM+Mono:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #1a1a2e;
+        --paper: #f5f0e8;
+        --warm: #e8dfd0;
+        --accent: #c84b31;
+        --accent2: #2d6a4f;
+        --accent3: #1d4e89;
+        --gold: #b8860b;
+        --muted: #6b6b6b;
+        --border: #c4b99a;
+        --green-bg: #d4edda;
+        --green-txt: #155724;
+        --red-bg: #f8d7da;
+        --red-txt: #721c24;
+        --warn-bg: #fff3cd;
+        --warn-txt: #856404;
+        --section-income: #dce8f5;
+        --section-savings: #d4edda;
+        --section-mortgage: #fff8e1;
+        --section-afford: #fde8e4;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: 'DM Mono', monospace;
+        background: var(--paper);
+        color: var(--ink);
+        min-height: 100vh;
+        padding: 2rem 1rem 4rem;
+        background-image: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 31px,
+          rgba(196, 185, 154, 0.3) 31px,
+          rgba(196, 185, 154, 0.3) 32px
+        );
+      }
+
+      .wrapper {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+
+      /* ── Header ── */
+      header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 2px solid var(--ink);
+        position: relative;
+      }
+
+      header::after {
+        content: '';
+        display: block;
+        height: 1px;
+        background: var(--border);
+        margin-top: 4px;
+      }
+
+      h1 {
+        font-family: 'Outfit', sans-serif;
+        font-size: clamp(1.6rem, 4vw, 2.4rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+        margin-bottom: 0.4rem;
+      }
+
+      .subtitle {
+        font-size: 0.72rem;
+        color: var(--muted);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      /* ── Grid ── */
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        align-items: start;
+      }
+
+      @media (max-width: 640px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ── Panels ── */
+      .panel {
+        background: white;
+        border: 1.5px solid var(--border);
+        border-radius: 2px;
+        overflow: hidden;
+        box-shadow: 3px 3px 0 var(--border);
+      }
+
+      .section-header {
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.55rem 0.9rem;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .section-header.property {
+        background: var(--accent3);
+      }
+
+      .section-header.income-ex {
+        background: var(--accent3);
+      }
+
+      .section-header.income {
+        background: var(--accent3);
+      }
+
+      .section-header.savings {
+        background: var(--accent2);
+      }
+
+      .section-header.mortgage {
+        background: var(--gold);
+      }
+
+      .section-header.afford {
+        background: var(--accent);
+      }
+
+      /* ── Input rows ── */
+      .input-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.45rem 0.9rem;
+        border-bottom: 1px solid #eee;
+        gap: 0.75rem;
+      }
+
+      .input-row:last-child {
+        border-bottom: none;
+      }
+
+      .input-row label {
+        font-size: 0.75rem;
+        color: var(--ink);
+        flex: 1;
+        line-height: 1.3;
+      }
+
+      /* ── Input group (shadcn-style) ── */
+      .input-group {
+        display: flex;
+        align-items: stretch;
+        border: 1px solid #b0c0e8;
+        border-radius: 2px;
+        overflow: hidden;
+        background: #f0f4ff;
+        transition: border-color 0.15s, box-shadow 0.15s;
+        flex-shrink: 0;
+      }
+
+      .input-group:focus-within {
+        border-color: var(--accent3);
+        box-shadow: 0 0 0 2px rgba(29, 78, 137, 0.15);
+        background: #e8f0ff;
+      }
+
+      .input-group input {
+        font-family: 'DM Mono', monospace;
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: #1a3eaa;
+        background: transparent;
+        border: none;
+        padding: 0.3rem 0.5rem;
+        width: 115px;
+        text-align: right;
+        outline: none;
+        min-width: 0;
+      }
+
+      .input-addon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        flex-shrink: 0;
+        background: #dce6f7;
+        border-left: 1px solid #b0c0e8;
+        font-family: 'DM Mono', monospace;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: #1a3eaa;
+        user-select: none;
+      }
+
+      .input-group:focus-within .input-addon {
+        background: #c8d8f0;
+        border-left-color: var(--accent3);
+      }
+
+      /* ── Output rows ── */
+      .out-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.45rem 0.9rem;
+        border-bottom: 1px solid #eee;
+        gap: 0.75rem;
+        transition: background 0.2s;
+      }
+
+      .out-row:last-child {
+        border-bottom: none;
+      }
+
+      .out-row.income-bg {
+        background: var(--section-income);
+      }
+
+      .out-row.savings-bg {
+        background: var(--section-savings);
+      }
+
+      .out-row.mortgage-bg {
+        background: var(--section-mortgage);
+      }
+
+      .out-row.afford-bg {
+        background: var(--section-afford);
+      }
+
+      .out-label {
+        font-size: 0.75rem;
+        color: var(--ink);
+        flex: 1;
+        line-height: 1.3;
+      }
+
+      .out-value {
+        font-family: 'DM Mono', monospace;
+        font-size: 0.82rem;
+        font-weight: 500;
+        min-width: 130px;
+        text-align: right;
+        transition: color 0.2s;
+      }
+
+      .out-value.green {
+        color: green;
+        padding: 2px 6px;
+        border-radius: 2px;
+      }
+
+      .out-value.red {
+        color: red;
+        padding: 2px 6px;
+        border-radius: 2px;
+      }
+
+      .out-value.warn {
+        color: var(--warn-txt);
+        background: var(--warn-bg);
+        padding: 2px 6px;
+        border-radius: 2px;
+        font-size: 0.68rem;
+      }
+
+      /* ── Notes ── */
+      .notes {
+        margin-top: 2rem;
+        padding: 1rem 1.2rem;
+        background: var(--warm);
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        font-size: 0.71rem;
+        color: var(--muted);
+        line-height: 1.8;
+      }
+
+      .notes ul {
+        margin-left: 1.2rem;
+      }
+
+      .notes strong {
+        font-size: 0.72rem;
+        color: var(--ink);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 0.4rem;
+        font-family: 'Outfit', sans-serif;
+      }
+
+      /* ── Red/green badge on percentage inputs ── */
+      .badge {
+        display: inline-block;
+        font-size: 0.65rem;
+        padding: 1px 5px;
+        border-radius: 2px;
+        margin-left: 4px;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrapper">
+      <header>
+        <h1>🏠 Japan House Purchase Planner</h1>
+        <p class="subtitle">
+          Adjust the inputs — all outputs recalculate automatically
+        </p>
+      </header>
+      <div class="grid">
+        <!-- ── LEFT: INPUTS ── -->
+        <div>
+          <!-- Property -->
+          <div class="panel" style="margin-bottom: 1rem">
+            <div class="section-header property">🏠 &nbsp;Property</div>
+            <div class="input-row">
+              <label>House Price</label>
+              <div class="input-group">
+                <input
+                  type="text"
+                  id="housePrice"
+                  data-raw="65000000"
+                  inputmode="numeric"
+                  value="65,000,000"
+                />
+                <span class="input-addon">¥</span>
+              </div>
+            </div>
+            <div class="input-row">
+              <label>Down Payment</label>
+              <div class="input-group">
+                <input
+                  type="number"
+                  id="downPct"
+                  value="20"
+                  step="1"
+                  min="0"
+                  max="100"
+                />
+                <span class="input-addon">%</span>
+              </div>
+            </div>
+            <div class="input-row">
+              <label>Loan Term</label>
+              <div class="input-group">
+                <input
+                  type="number"
+                  id="loanYrs"
+                  value="35"
+                  step="1"
+                  min="1"
+                  max="50"
+                />
+                <span class="input-addon">yrs</span>
+              </div>
+            </div>
+            <div class="input-row">
+              <label>Loan Interest Rate</label>
+              <div class="input-group">
+                <input type="number" id="rate" value="1.0" step="0.1" min="0" />
+                <span class="input-addon">%</span>
+              </div>
+            </div>
+            <div class="input-row">
+              <label
+                >Extra Fees<br /><span
+                  style="font-size: 0.65rem; color: var(--muted)"
+                  >agent, tax, legal, renovation…</span
+                ></label
+              >
+              <div class="input-group">
+                <input
+                  type="number"
+                  id="extraFeesPct"
+                  value="7"
+                  step="0.5"
+                  min="0"
+                />
+                <span class="input-addon">%</span>
+              </div>
+            </div>
+          </div>
+          <!-- Income & Expenses -->
+          <div class="panel">
+            <div class="section-header income-ex">
+              💴 &nbsp;Income &amp; Expenses
+            </div>
+            <div class="input-row">
+              <label>Annual Salary</label>
+              <div class="input-group">
+                <input
+                  type="text"
+                  id="salary"
+                  data-raw="8000000"
+                  inputmode="numeric"
+                  value="8,000,000"
+                />
+                <span class="input-addon">¥</span>
+              </div>
+            </div>
+            <div class="input-row">
+              <label>Current Monthly Rent</label>
+              <div class="input-group">
+                <input
+                  type="text"
+                  id="rent"
+                  data-raw="83000"
+                  inputmode="numeric"
+                  value="83,000"
+                />
+                <span class="input-addon">¥</span>
+              </div>
+            </div>
+            <div class="input-row">
+              <label>Other Monthly Expenses</label>
+              <div class="input-group">
+                <input
+                  type="text"
+                  id="otherExp"
+                  data-raw="80000"
+                  inputmode="numeric"
+                  value="80,000"
+                />
+                <span class="input-addon">¥</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- ── RIGHT: OUTPUTS ── -->
+        <div>
+          <!-- Income -->
+          <div class="panel" style="margin-bottom: 1rem">
+            <div class="section-header income">📈 &nbsp;Income</div>
+            <div class="out-row income-bg">
+              <span class="out-label">Annual Income After Tax</span>
+              <span class="out-value" id="annualNet">—</span>
+            </div>
+            <div class="out-row income-bg">
+              <span class="out-label">Monthly Income After Tax</span>
+              <span class="out-value" id="monthlyNet">—</span>
+            </div>
+          </div>
+          <!-- Savings -->
+          <div class="panel" style="margin-bottom: 1rem">
+            <div class="section-header savings">💰 &nbsp;Savings</div>
+            <div class="out-row savings-bg">
+              <span class="out-label">Total Monthly Expenses</span>
+              <span class="out-value" id="totalExp">—</span>
+            </div>
+            <div class="out-row savings-bg">
+              <span class="out-label">Monthly Savings</span>
+              <span class="out-value" id="monthlySavings">—</span>
+            </div>
+            <div class="out-row savings-bg">
+              <span class="out-label">Down Payment Amount</span>
+              <span class="out-value" id="downAmt">—</span>
+            </div>
+            <div class="out-row savings-bg">
+              <span class="out-label">Extra Fees Amount</span>
+              <span class="out-value" id="extraFeesAmt">—</span>
+            </div>
+            <div class="out-row savings-bg">
+              <span class="out-label">Months to Save</span>
+              <span class="out-value" id="monthsToSave">—</span>
+            </div>
+            <div class="out-row savings-bg">
+              <span class="out-label">Rent % of Monthly Income</span>
+              <span class="out-value" id="rentPct">—</span>
+            </div>
+            <div class="out-row savings-bg">
+              <span class="out-label">Other Expenses % of Monthly Income</span>
+              <span class="out-value" id="otherExpPct">—</span>
+            </div>
+          </div>
+          <!-- Mortgage -->
+          <div class="panel" style="margin-bottom: 1rem">
+            <div class="section-header mortgage">🏦 &nbsp;Mortgage</div>
+            <div class="out-row mortgage-bg">
+              <span class="out-label">Loan Amount</span>
+              <span class="out-value" id="loanAmt">—</span>
+            </div>
+            <div class="out-row mortgage-bg">
+              <span class="out-label">Monthly Loan Repayment</span>
+              <span class="out-value" id="monthlyLoan">—</span>
+            </div>
+            <div class="out-row mortgage-bg">
+              <span class="out-label">Total Interest Paid</span>
+              <span class="out-value" id="totalInterest">—</span>
+            </div>
+          </div>
+          <!-- Affordability -->
+          <div class="panel">
+            <div class="section-header afford">📊 &nbsp;Affordability</div>
+            <div class="out-row afford-bg">
+              <span class="out-label">Loan Payment % of Income</span>
+              <span class="out-value" id="loanPct">—</span>
+            </div>
+            <div class="out-row afford-bg">
+              <span class="out-label">Disposable Income After Loan</span>
+              <span class="out-value" id="disposable">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Notes -->
+      <div class="notes">
+        <strong>ℹ️ Notes</strong>
+        <ul>
+          <li>
+            Tax uses Japan's 2024 progressive national rates + 10% local
+            inhabitant tax (simplified; excludes deductions).
+          </li>
+          <li>
+            Loan repayment uses the standard annuity formula common for Japanese
+            flat-rate mortgages.
+          </li>
+          <li>
+            "Disposable Income" reflects post-purchase life: rent disappears,
+            other expenses remain.
+          </li>
+          <li>
+            "Months to Save" accounts for both the down payment and extra fees.
+          </li>
+          <li>
+            Loan-payment-to-income ratio ≤30% is highlighted green; &gt;30% is
+            red.
+          </li>
+        </ul>
+      </div>
+    </div>
+    <script>
+      // ── localStorage persistence ────────────────────────────────────────────
+
+      /** localStorage key used to persist all input values across sessions. */
+      const LS_KEY = 'jpHouseCalc_v1';
+
+      /**
+       * Serialises all input values to localStorage.
+       * Comma-formatted inputs are saved as raw numeric strings via `data-raw`;
+       * plain number inputs are saved directly from their `.value`.
+       * Silently swallows storage errors (e.g. private-browsing quota exceeded).
+       */
+      function saveToStorage() {
+        const data = {};
+        commaIds.forEach((id) => {
+          data[id] = document.getElementById(id).dataset.raw || '0';
+        });
+        ['downPct', 'loanYrs', 'rate', 'extraFeesPct'].forEach((id) => {
+          data[id] = document.getElementById(id).value;
+        });
+        try {
+          localStorage.setItem(LS_KEY, JSON.stringify(data));
+        } catch (e) {}
+      }
+
+      /**
+       * Restores previously saved input values from localStorage.
+       * Repopulates comma-formatted inputs with a formatted display value and
+       * sets the `data-raw` attribute for subsequent reads.
+       * No-ops silently if no saved data exists or parsing fails.
+       */
+      function loadFromStorage() {
+        let data;
+        try {
+          data = JSON.parse(localStorage.getItem(LS_KEY));
+        } catch (e) {}
+        if (!data) return;
+        commaIds.forEach((id) => {
+          if (data[id] != null) {
+            const el = document.getElementById(id);
+            el.dataset.raw = data[id];
+            el.value = formatComma(parseFloat(data[id]) || 0);
+          }
+        });
+        ['downPct', 'loanYrs', 'rate', 'extraFeesPct'].forEach((id) => {
+          if (data[id] != null) document.getElementById(id).value = data[id];
+        });
+      }
+
+      // ── Comma-formatted inputs ──────────────────────────────────────────────
+
+      /**
+       * IDs of inputs that display large yen amounts with comma separators.
+       * These inputs use `type="text"` at rest and switch to `type="number"`
+       * on focus to allow native numeric editing.
+       * @type {string[]}
+       */
+      const commaIds = ['housePrice', 'salary', 'rent', 'otherExp'];
+
+      /**
+       * Formats a number as a locale string with comma thousands separators.
+       * @param {number} n - The number to format.
+       * @returns {string} e.g. `"65,000,000"`
+       */
+      function formatComma(n) {
+        return Math.round(n).toLocaleString('en-US');
+      }
+
+      /**
+       * Returns the numeric value of an input by its ID.
+       * For comma-formatted inputs, reads from `data-raw` to avoid parsing
+       * the comma-separated display string.
+       * @param {string} id - The input element's ID.
+       * @returns {number} The parsed numeric value, or `0` if empty/invalid.
+       */
+      function getRaw(id) {
+        const el = document.getElementById(id);
+        if (commaIds.includes(id)) {
+          return parseFloat(el.dataset.raw || '0') || 0;
+        }
+        return parseFloat(el.value) || 0;
+      }
+
+      // Attach focus/blur/input handlers to all comma-formatted inputs.
+      commaIds.forEach((id) => {
+        const el = document.getElementById(id);
+
+        // On focus: reveal the raw number so the user can edit it directly.
+        el.addEventListener('focus', () => {
+          el.value = el.dataset.raw || '';
+          el.type = 'number';
+          el.select();
+        });
+
+        // On blur: persist the new value, reformat for display, then recalculate.
+        el.addEventListener('blur', () => {
+          const raw = parseFloat(el.value) || 0;
+          el.dataset.raw = raw;
+          el.type = 'text';
+          el.value = formatComma(raw);
+          calculate();
+          saveToStorage();
+        });
+
+        // On input: keep data-raw in sync so calculate() stays live while typing.
+        el.addEventListener('input', () => {
+          el.dataset.raw = el.value;
+          calculate();
+        });
+      });
+
+      // ── Formatters ─────────────────────────────────────────────────────────
+
+      /**
+       * Formats a number as a Japanese yen string.
+       * @param {number} v - Amount in JPY.
+       * @returns {string} e.g. `"¥6,500,000"`
+       */
+      const jpy = (v) => '¥' + Math.round(v).toLocaleString('ja-JP');
+
+      /**
+       * Formats a decimal ratio as a percentage string to one decimal place.
+       * @param {number} v - Ratio (e.g. `0.207`).
+       * @returns {string} e.g. `"20.7%"`
+       */
+      const pct = (v) => (v * 100).toFixed(1) + '%';
+
+      // ── Tax calculation ────────────────────────────────────────────────────
+
+      /**
+       * Calculates total Japanese income tax for a given gross annual salary.
+       * Applies Japan's 2024 national progressive tax brackets plus a flat
+       * 10% local inhabitant tax. Deductions are not modelled.
+       *
+       * National brackets:
+       * - ≤ ¥1,950,000 → 5%
+       * - ≤ ¥3,300,000 → 10%
+       * - ≤ ¥6,950,000 → 20%
+       * - ≤ ¥9,000,000 → 23%
+       * - ≤ ¥18,000,000 → 33%
+       * - ≤ ¥40,000,000 → 40%
+       * - > ¥40,000,000 → 45%
+       *
+       * @param {number} salary - Gross annual salary in JPY.
+       * @returns {number} Total tax in JPY (national + local).
+       */
+      function calcTax(salary) {
+        let national;
+
+        switch (true) {
+          case salary <= 1950000:
+            national = salary * 0.05;
+            break;
+
+          case salary <= 3300000:
+            national = 97500 + (salary - 1950000) * 0.1;
+            break;
+
+          case salary <= 6950000:
+            national = 232500 + (salary - 3300000) * 0.2;
+            break;
+
+          case salary <= 9000000:
+            national = 962500 + (salary - 6950000) * 0.23;
+            break;
+
+          case salary <= 18000000:
+            national = 1434000 + (salary - 9000000) * 0.33;
+            break;
+
+          case salary <= 40000000:
+            national = 4404000 + (salary - 18000000) * 0.4;
+            break;
+
+          default:
+            national = 13204000 + (salary - 40000000) * 0.45;
+        }
+
+        return national + salary * 0.1;
+      }
+
+      // ── DOM helpers ────────────────────────────────────────────────────────
+
+      /**
+       * Updates an output element's text content and applies an optional
+       * CSS class (e.g. `'red'`, `'green'`, `'warn'`) for colour coding.
+       * Resets to the base `out-value` class if no modifier is provided.
+       * @param {string} id  - The output element's ID.
+       * @param {string} text - The display string to render.
+       * @param {string} [cls] - Optional modifier class to append.
+       */
+      function setVal(id, text, cls) {
+        const el = document.getElementById(id);
+        el.textContent = text;
+        el.className = 'out-value' + (cls ? ' ' + cls : '');
+      }
+
+      // ── Main calculation ───────────────────────────────────────────────────
+
+      /**
+       * Reads all inputs, derives every output value, and updates the DOM.
+       *
+       * Derived values (in order):
+       * - **Income**: annual & monthly net-of-tax income
+       * - **Savings**: total expenses, monthly surplus, down payment,
+       *   extra fees, months to save, rent/expense ratios
+       * - **Mortgage**: loan amount, monthly repayment (annuity formula),
+       *   total interest paid
+       * - **Affordability**: loan-to-income ratio, disposable income post-purchase
+       *
+       * Annuity formula used for monthly repayment:
+       * `P × r(1+r)^n / ((1+r)^n − 1)`
+       * where `P` = loan principal, `r` = monthly rate, `n` = total months.
+       * Falls back to simple division when rate is 0%.
+       */
+      function calculate() {
+        const housePrice = getRaw('housePrice');
+        const downPct = getRaw('downPct') / 100;
+        const loanYrs = getRaw('loanYrs') || 1;
+        const rate = getRaw('rate') / 100;
+        const extraFeesPct = getRaw('extraFeesPct') / 100;
+        const salary = getRaw('salary');
+        const rent = getRaw('rent');
+        const otherExp = getRaw('otherExp');
+
+        const annualNet = salary - calcTax(salary);
+        const monthlyNet = annualNet / 12;
+        const totalExp = rent + otherExp;
+        const monthlySavings = monthlyNet - totalExp;
+        const downAmt = housePrice * downPct;
+        const extraFeesAmt = housePrice * extraFeesPct;
+        const totalToSave = downAmt + extraFeesAmt;
+        const monthsToSave =
+          monthlySavings > 0 ? Math.ceil(totalToSave / monthlySavings) : null;
+
+        const loanAmt = housePrice * (1 - downPct);
+        const n = loanYrs * 12;
+        const r = rate / 12;
+        const monthlyLoan =
+          r === 0
+            ? loanAmt / n
+            : (loanAmt * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+        const totalInterest = monthlyLoan * n - loanAmt;
+        const loanPct = monthlyNet > 0 ? monthlyLoan / monthlyNet : 0;
+        const disposable = monthlyNet - monthlyLoan - otherExp;
+
+        setVal('annualNet', jpy(annualNet));
+        setVal('monthlyNet', jpy(monthlyNet));
+        setVal('totalExp', jpy(totalExp));
+        setVal(
+          'monthlySavings',
+          jpy(monthlySavings),
+          monthlySavings < 0 ? 'red' : ''
+        );
+        setVal('downAmt', jpy(downAmt));
+        setVal('extraFeesAmt', jpy(extraFeesAmt));
+
+        if (monthsToSave === null) {
+          setVal(
+            'monthsToSave',
+            'Cannot save — expenses exceed income',
+            'warn'
+          );
+        } else {
+          const yrs = Math.floor(monthsToSave / 12);
+          const mos = monthsToSave % 12;
+          setVal(
+            'monthsToSave',
+            yrs > 0
+              ? `${monthsToSave} months (${yrs}y ${mos}m)`
+              : `${monthsToSave} months`
+          );
+        }
+
+        const rentPctVal = monthlyNet > 0 ? rent / monthlyNet : 0;
+        const otherExpPctVal = monthlyNet > 0 ? otherExp / monthlyNet : 0;
+        setVal('rentPct', pct(rentPctVal), rentPctVal > 0.3 ? 'red' : '');
+        setVal(
+          'otherExpPct',
+          pct(otherExpPctVal),
+          otherExpPctVal > 0.3 ? 'red' : ''
+        );
+        setVal('loanAmt', jpy(loanAmt));
+        setVal('monthlyLoan', jpy(monthlyLoan));
+        setVal('totalInterest', jpy(totalInterest));
+        setVal('loanPct', pct(loanPct), loanPct > 0.3 ? 'red' : 'green');
+        setVal('disposable', jpy(disposable), disposable < 0 ? 'red' : '');
+      }
+
+      // Regular (non-comma) inputs
+      document.querySelectorAll('input:not([data-raw])').forEach((el) => {
+        el.addEventListener('input', () => {
+          calculate();
+          saveToStorage();
+        });
+      });
+      loadFromStorage();
+      calculate();
+    </script>
+  </body>
+</html>
